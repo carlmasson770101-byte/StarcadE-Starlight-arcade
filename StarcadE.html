@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starlight MakeCode Arcade</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      color: #f4f4f8;
+      font-family: 'Courier New', monospace;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(123, 44, 191, 0.35) 0%, rgba(9, 6, 18, 0.92) 70%),
+        radial-gradient(circle at 20px 20px, #ff2a85 2px, transparent 2.5px),
+        radial-gradient(circle at 70px 60px, #00f5d4 2px, transparent 2.5px),
+        #090612;
+      background-size: 100% 100%, 100px 100px, 100px 100px, auto;
+      padding: 30px 20px 70px;
+    }
+    header { text-align: center; margin-bottom: 34px; }
+    .neon-sign {
+      display: inline-block;
+      padding: 14px 34px;
+      border-radius: 14px;
+      background: #080610;
+      border: 3px solid #ff2a85;
+      box-shadow: 0 0 18px #ff2a85, inset 0 0 16px rgba(255, 42, 133, 0.45);
+    }
+    .neon-sign h1 {
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+      letter-spacing: 5px;
+      text-shadow: 0 0 10px #00f5d4, 0 0 24px #00f5d4;
+    }
+    .sub { margin-top: 10px; color: #ffd166; font-size: 0.85rem; letter-spacing: 2px; }
+    .hall {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+      gap: 44px 36px;
+    }
+    .cabinet {
+      --trim: #00f5d4;
+      border-radius: 24px 24px 10px 10px;
+      border-left: 9px solid var(--trim);
+      border-right: 9px solid var(--trim);
+      border-top: 8px solid var(--trim);
+      background: linear-gradient(180deg, #1b1d26 0%, #0d0f15 100%);
+      box-shadow: 0 0 25px color-mix(in srgb, var(--trim) 30%, transparent), 0 30px 60px rgba(0,0,0,0.95);
+      overflow: hidden;
+    }
+    .cab-1 { --trim: #00f5d4; }
+    .cab-2 { --trim: #ff2a85; }
+    .cab-3 { --trim: #ffb703; }
+    .cab-4 { --trim: #9b5de5; }
+    .cab-5 { --trim: #38b000; grid-column: 1 / -1; }
+    .cab-5 .screen-slot { height: 540px; }
+    .cab-6 { --trim: #ff3b30; grid-column: 1 / -1; }
+    .cab-6 .screen-slot { height: 600px; }
+    .cab-7 { --trim: #00bbf9; grid-column: 1 / -1; }
+    .cab-7 .screen-slot { height: 620px; }
+    .cab-8 { --trim: #f15bb5; grid-column: 1 / -1; }
+    .cab-8 .screen-slot { height: 620px; }
+    .cab-9 { --trim: #fee440; grid-column: 1 / -1; }
+    .cab-9 .screen-slot { height: 620px; }
+    .marquee {
+      background: #0c0d14;
+      padding: 14px 18px;
+      border-bottom: 4px solid #050608;
+    }
+    .marquee-glass {
+      padding: 12px;
+      border-radius: 6px;
+      text-align: center;
+      font-family: Impact, sans-serif;
+      font-size: 1.55rem;
+      letter-spacing: 2.5px;
+      color: #0b0c14;
+      background: radial-gradient(circle, #fff 0%, var(--trim) 65%, #111 100%);
+      box-shadow: 0 0 20px var(--trim);
+    }
+    .screen-bay {
+      padding: 16px 20px;
+      background: #090a0f;
+    }
+    .bezel {
+      background: #05060a;
+      border: 3px solid #222636;
+      border-radius: 18px;
+      padding: 10px;
+    }
+    .screen-slot {
+      position: relative;
+      height: calc(300px + 5em);
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+    .screen-slot iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .deck {
+      background: linear-gradient(180deg, #252938 0%, #131620 100%);
+      border-top: 3px solid #3c4259;
+      border-bottom: 5px solid #06070a;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stick {
+      position: relative;
+      width: 44px;
+      height: 22px;
+      background: #08090d;
+      border-radius: 50%;
+      border: 2px solid #33394d;
+    }
+    .stick::before {
+      content: "";
+      position: absolute;
+      bottom: 8px;
+      left: 17px;
+      width: 6px;
+      height: 24px;
+      background: linear-gradient(90deg, #666, #fff, #444);
+    }
+    .stick::after {
+      content: "";
+      position: absolute;
+      bottom: 26px;
+      left: 7px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, var(--trim) 55%, #000);
+      box-shadow: 0 0 10px var(--trim);
+    }
+    .btns { display: flex; gap: 12px; }
+    .btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 65% 65%, #fff, var(--trim) 55%, #111);
+      border: 3px solid #08090d;
+      box-shadow: 0 3px 4px #000;
+    }
+    .btn:nth-child(2) { transform: translateY(-4px); }
+    .base {
+      background: #140d09;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .coin-door {
+      background: #1b1e26;
+      border: 3px solid #08090c;
+      border-radius: 6px;
+      padding: 10px 18px;
+      display: flex;
+      gap: 16px;
+    }
+    .coin {
+      width: 42px;
+      height: 28px;
+      border-radius: 4px;
+      background: radial-gradient(circle, #ffea75, #ff7b00 70%, #6b2400);
+      box-shadow: 0 0 12px rgba(255, 136, 0, 0.8);
+      color: #240900;
+      font-family: Impact, sans-serif;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="neon-sign"><h1>STARLIGHT ARCADE</h1></div>
+    <div class="sub">INSERT COIN &bull; 25&cent; &bull; CLICK A SCREEN TO PLAY</div>
+  </header>
+
+  <main class="hall">
+    <section class="cabinet cab-1">
+      <div class="marquee"><div class="marquee-glass">TileMaSter</div></div>
+      <div class="screen-bay"><div class="bezel"><div class="screen-slot">
+        <iframe src="https://arcade.makecode.com/---run?id=S94852-37623-28017-19842" allowfullscreen loading="lazy" frameborder="0" sandbox="allow-scripts allow-same-origin"></iframe>
+      </div></div></div>
+      <div class="deck"><div class="stick"></div><div class="btns"><div class="btn"></div><div class="btn"></div><div class="btn"></div></div></div>
+      <div class="base"><div class="coin-door"><div class="coin">25&cent;</div><div class="coin">25&cent;</div></div></div>
+    </section>
+
+    <section class="cabinet cab-2">
+      <div class="marquee"><div class="marquee-glass">the UniVerse</div></div>
+      <div class="screen-bay"><div class="bezel"><div class="screen-slot">
+        <iframe src="https://arcade.makecode.com/---run?id=S65814-43260-60378-35061" allowfullscreen loading="lazy" frameborder="0" sandbox="allow-popups allow-forms allow-scripts allow-same-origin"></iframe>
+      </div></div></div>
+      <div class="deck"><div class="stick"></div><div class="btns"><div class="btn"></div><div class="btn"></div><div class="btn"></div></div></div>
+      <div class="base"><div class="coin-door"><div class="coin">25&cent;</div><div class="coin">25&cent;</div></div></div>
+    </section>
+
+    <section class="cabinet cab-3">
+      <div class="marquee"><div class="marquee-glass">arrow battle</div></div>
+      <div class="screen-bay"><div class="bezel"><div class="screen-slot">
+        <iframe src="https://arcade.makecode.com/---run?id=S67375-32431-58821-91424" allowfullscreen loading="lazy" frameborder="0" sandbox="allow-popups allow-forms allow-scripts allow-same-origin"></iframe>
+      </div></div></div>
+      <div class="deck"><div class="stick"></div><div class="btns"><div class="btn"></div><div class="btn"></div><div class="btn"></div></div></div>
+      <div class="base"><div class="coin-door"><div class="coin">25&cent;</div><div class="coin">25&cent;</div></div></div>
+    </section>
+
+    <section class="cabinet cab-4">
+      <div class="marquee"><div class="marquee-glass">Jumpy platformer</div></div>
+      <div class="screen-bay"><div class="bezel"><div class="screen-slot">
+        <iframe src="https://arcade.makecode.com/---run?id=S60884-45121-85373-89121" allowfullscreen loading="lazy" frameborder="0" sandbox="allow-popups allow-forms allow-scripts allow-same-origin"></iframe>
+      </div></div></div>
+      <div class="deck"><div class="stick"></div><div class="btns"><div class="btn"></div><div class="btn"></div><div class="btn"></div></div></div>
+      <div class="base"><div class="coin-door"><div class="coin">25&cent;</div><div class="coin">25&cent;</div></div></div>
+    </section>
+
+    <section class="cabinet cab-5">
+      <div class="marquee"><div class="marquee-glass">Web Dashers</div></div>
+      <div class="screen-bay"><div class="bezel"><div class="screen-slot">
+        <iframe src="https://web-dashers.github.io/" allowfullscreen loading="lazy" frameborder="0" sandbox="allow-popups allow-forms allow-scripts allow-same-origin"></iframe>
+      </div></div></div>
+      <div class="deck"><div class="stick"></div><div class="btns"><div class="btn"></div><div class="btn"></div><div class="btn"></div></div></div>
+      <div class="base"><div class="coin-door"><div class="coin">25&cent;</div><div class="coin">25&cent;</div></div></div>
+    </section>
+
+    <section class="cabinet cab-6">
+      <div class="marquee"><div class="marquee-glass">Mario games</div></div>
+      <div class="screen-bay"><div class="bezel"><div class="screen-slot">
+        <iframe src="https://classicgamezone.com/games/super-mario-bros" allowfullscreen loading="lazy" frameborder="0" sandbox="allow-popups allow-forms allow-scripts allow-same-origin"></iframe>
+      </div></div></div>
+      <div class="deck"><div class="stick"></div><div class="btns"><div class="btn"></div><div class="btn"></div><div class="btn"></div></div></div>
+      <div class="base"><div class="coin-door"><div class="coin">25&cent;</div><div class="coin">25&cent;</div></div></div>
+    </section>
+
+    <section class="cabinet cab-7">
+      <div class="marquee"><div class="marquee-glass">Retro world</div></div>
+      <div class="screen-bay"><div class="bezel"><div class="screen-slot">
+        <iframe src="https://www.retrogames.cc/" allowfullscreen loading="lazy" frameborder="0" sandbox="allow-popups allow-forms allow-scripts allow-same-origin"></iframe>
+      </div></div></div>
+      <div class="deck"><div class="stick"></div><div class="btns"><div class="btn"></div><div class="btn"></div><div class="btn"></div></div></div>
+      <div class="base"><div class="coin-door"><div class="coin">25&cent;</div><div class="coin">25&cent;</div></div></div>
+    </section>
+
+    <section class="cabinet cab-8">
+      <div class="marquee"><div class="marquee-glass">2v2.io</div></div>
+      <div class="screen-bay"><div class="bezel"><div class="screen-slot">
+        <iframe src="https://2v2.io/" allowfullscreen loading="lazy" frameborder="0" sandbox="allow-popups allow-forms allow-scripts allow-same-origin"></iframe>
+      </div></div></div>
+      <div class="deck"><div class="stick"></div><div class="btns"><div class="btn"></div><div class="btn"></div><div class="btn"></div></div></div>
+      <div class="base"><div class="coin-door"><div class="coin">25&cent;</div><div class="coin">25&cent;</div></div></div>
+    </section>
+
+    <section class="cabinet cab-9">
+      <div class="marquee"><div class="marquee-glass">Slope 2</div></div>
+      <div class="screen-bay"><div class="bezel"><div class="screen-slot">
+        <iframe src="https://slope2.online/" allowfullscreen loading="lazy" frameborder="0" sandbox="allow-popups allow-forms allow-scripts allow-same-origin"></iframe>
+      </div></div></div>
+      <div class="deck"><div class="stick"></div><div class="btns"><div class="btn"></div><div class="btn"></div><div class="btn"></div></div></div>
+      <div class="base"><div class="coin-door"><div class="coin">25&cent;</div><div class="coin">25&cent;</div></div></div>
+    </section>
+  </main>
+</body>
+</html>
